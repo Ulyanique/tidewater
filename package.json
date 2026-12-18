@@ -5,7 +5,10 @@
     "dev": "vite --host 127.0.0.1 --port 5189",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/game-logic.mjs && node test/engine-smoke.mjs"
+    "test": "npm run test:logic && npm run test:ui && npm run test:engine",
+    "test:logic": "node test/game-logic.mjs",
+    "test:engine": "node test/engine-smoke.mjs",
+    "test:ui": "node test/ui-helpers.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.0",

@@ -1,11 +1,12 @@
 import { icon, brandMark } from './icons.js';
+import { normHex, hexToRgb, rgbToHex, mixHex } from './color.js';
+import { skyAt, phaseAt, fmtClock } from './timeOfDay.js';
 
 // Tidewater UI: settings panel (tabs → folders → controls), HUD, help,
 // photo mode, start overlay and loader. Plain DOM, no dependencies.
 // All styling lives in ui.css (class prefix `tw-`).
 
 const clamp = ( v, a, b ) => ( v < a ? a : v > b ? b : v );
-const lerp = ( a, b, t ) => a + ( b - a ) * t;
 const TAU = Math.PI * 2;
 
 let uidCounter = 0;
@@ -56,89 +57,6 @@ function decimalsOf( step ) {
 }
 
 const autoDecimals = ( range ) => ( range <= 1 ? 3 : range <= 10 ? 2 : range <= 100 ? 1 : 0 );
-
-// ── colour helpers ──────────────────────────────────────────────────────────
-
-function normHex( v ) {
-
-	if ( typeof v === 'number' && isFinite( v ) ) return '#' + ( v & 0xffffff ).toString( 16 ).padStart( 6, '0' );
-	let s = String( v ?? '' ).trim().replace( /^#/, '' ).toLowerCase();
-	if ( s.length === 3 ) s = s.split( '' ).map( ( c ) => c + c ).join( '' );
-	return /^[0-9a-f]{6}$/.test( s ) ? '#' + s : '#000000';
-
-}
-
-const hexToRgb = ( hex ) => {
-
-	const n = parseInt( normHex( hex ).slice( 1 ), 16 );
-	return [ ( n >> 16 ) & 255, ( n >> 8 ) & 255, n & 255 ];
-
-};
-
-const rgbToHex = ( r, g, b ) => '#' + [ r, g, b ].map( ( x ) => clamp( Math.round( x ), 0, 255 ).toString( 16 ).padStart( 2, '0' ) ).join( '' );
-
-const mixHex = ( a, b, t ) => {
-
-	const A = hexToRgb( a ), B = hexToRgb( b );
-	return rgbToHex( lerp( A[ 0 ], B[ 0 ], t ), lerp( A[ 1 ], B[ 1 ], t ), lerp( A[ 2 ], B[ 2 ], t ) );
-
-};
-
-// ── time-of-day palette ─────────────────────────────────────────────────────
-
-// [ hour, zenith, horizon ]
-// The dial's sun crosses the horizon at 06:00 and 18:00.
-const SKY_KEYS = [
-	[ 0, '#040915', '#0b1730' ],
-	[ 4.4, '#060d22', '#18244a' ],
-	[ 5.3, '#18264f', '#b0616a' ],
-	[ 6.1, '#35609e', '#f2a86e' ],
-	[ 7.6, '#3d7cc2', '#a8d2ec' ],
-	[ 12, '#2c74c6', '#c2e4f6' ],
-	[ 16.3, '#3778be', '#b6daee' ],
-	[ 17.4, '#3a5d9c', '#f1a25f' ],
-	[ 18.1, '#262f5d', '#dc6a4e' ],
-	[ 18.9, '#101a3c', '#473358' ],
-	[ 19.8, '#050b1a', '#0f1b36' ],
-	[ 24, '#040915', '#0b1730' ],
-];
-
-function skyAt( hour ) {
-
-	const hh = ( ( hour % 24 ) + 24 ) % 24;
-	for ( let i = 0; i < SKY_KEYS.length - 1; i ++ ) {
-
-		const a = SKY_KEYS[ i ], b = SKY_KEYS[ i + 1 ];
-		if ( hh >= a[ 0 ] && hh <= b[ 0 ] ) {
-
-			const t = ( hh - a[ 0 ] ) / ( ( b[ 0 ] - a[ 0 ] ) || 1 );
-			const s = t * t * ( 3 - 2 * t );
-			return [ mixHex( a[ 1 ], b[ 1 ], s ), mixHex( a[ 2 ], b[ 2 ], s ) ];
-
-		}
-
-	}
-
-	return [ SKY_KEYS[ 0 ][ 1 ], SKY_KEYS[ 0 ][ 2 ] ];
-
-}
-
-const PHASES = [ [ 4.8, 'Night' ], [ 5.6, 'Dawn' ], [ 6.4, 'Sunrise' ], [ 7.2, 'Golden hour' ], [ 10.5, 'Morning' ],
-	[ 13.5, 'Midday' ], [ 16.8, 'Afternoon' ], [ 17.6, 'Golden hour' ], [ 18.4, 'Sunset' ], [ 19.3, 'Dusk' ], [ 24, 'Night' ] ];
-
-const phaseAt = ( hh ) => {
-
-	for ( const [ end, name ] of PHASES ) if ( hh < end ) return name;
-	return 'Night';
-
-};
-
-const fmtClock = ( hours ) => {
-
-	const m = Math.round( ( ( ( hours % 24 ) + 24 ) % 24 ) * 60 ) % 1440;
-	return `${ String( Math.floor( m / 60 ) ).padStart( 2, '0' ) }:${ String( m % 60 ).padStart( 2, '0' ) }`;
-
-};
 
 // ── HUD helpers ─────────────────────────────────────────────────────────────
 

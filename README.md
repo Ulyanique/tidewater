@@ -127,7 +127,12 @@ Add these to the URL, for example `?fly&noAudio`:
 npm install
 npm run dev      # http://127.0.0.1:5189
 npm run build    # static build in dist/
+npm run test:logic  # game logic tests, no GPU required
+npm run test:ui     # pure UI helper tests, no GPU required
+npm test            # all of the above and the headless WebGPU engine smoke test
 ```
+
+The engine smoke test requires a working headless WebGPU adapter. The logic tests can run without a GPU.
 
 Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
 
@@ -147,6 +152,8 @@ Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.y
 | `src/ui/` | Settings panel, loading screen and HUD |
 | `tools/` | Scripts that fetch and convert the characters, stall props and fishing sounds |
 | `test/` | Headless engine smoke test and game-logic tests (`npm test`), and HUD / loader dev pages |
+
+For runtime dependencies, refactoring priorities and verification constraints, see [Architecture and decomposition roadmap](docs/ARCHITECTURE.md).
 
 ## Credits and license
 
