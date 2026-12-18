@@ -127,7 +127,11 @@ Add these to the URL, for example `?fly&noAudio`:
 npm install
 npm run dev      # http://127.0.0.1:5189
 npm run build    # static build in dist/
+npm run test:logic  # game logic tests, no GPU required
+npm test            # logic tests and headless WebGPU engine smoke test
 ```
+
+The engine smoke test requires a working headless WebGPU adapter. The logic tests can run without a GPU.
 
 Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
 

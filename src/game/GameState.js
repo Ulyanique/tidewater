@@ -242,6 +242,8 @@ export class GameState {
 		this.log = {};
 		this.upgrades = defaultUpgrades();
 		this.fuel = null;
+		this.lastCatch = null;
+		this._nextId = 1;
 		this.save();
 		this.emit();
 
