@@ -128,7 +128,7 @@ npm install
 npm run dev      # http://127.0.0.1:5189
 npm run build    # static build in dist/
 npm run test:logic  # game logic tests, no GPU required
-npm run test:ui     # pure UI helper tests, no GPU required
+npm run test:ui     # UI helper and DOM interaction tests, no GPU required
 npm test            # all of the above and the headless WebGPU engine smoke test
 ```
 
