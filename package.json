@@ -8,7 +8,7 @@
     "test": "npm run test:logic && npm run test:ui && npm run test:engine",
     "test:logic": "node test/game-logic.mjs",
     "test:engine": "node test/engine-smoke.mjs",
-    "test:ui": "node test/ui-helpers.mjs && node test/ui-controls.mjs"
+    "test:ui": "node test/ui-helpers.mjs && node test/ui-controls.mjs && node test/ui-overlays.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.3.0",
