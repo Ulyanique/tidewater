@@ -121,6 +121,10 @@ const s2 = new GameState( storage );
 s.save();
 ok( s2.load() && s2.money === s.money && s2.inventory.length === 1 && s2.log.grunt.bestKg === 0.84 && s2.stats.holdKg === 70, 'save / load round trip' );
 ok( s2.addFish( 'grunt', 0.5 ).id > b.id, 'ids keep counting after a load' );
+s2.reset();
+const resetSave = new GameState( storage );
+ok( s2.lastCatch === null && s2.inventory.length === 0 && s2.money === 0 && resetSave.load() && resetSave._nextId === 1, 'reset clears transient state and persists a fresh game' );
+ok( s2.addFish( 'grunt', 0.5 ).id === 1, 'fish ids restart after reset' );
 // ---- lengths and the catch card's record logic
 {
 
